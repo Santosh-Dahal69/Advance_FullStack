@@ -8,7 +8,7 @@
 
     <h1>Courses</h1>
 
-    <a href="/course/create">Create Course</a>
+    <a href="{{ route('courses.create') }}">Create Course</a>
 
     <br><br>
 
