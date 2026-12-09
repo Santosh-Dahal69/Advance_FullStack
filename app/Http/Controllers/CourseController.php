@@ -9,13 +9,28 @@ use Illuminate\Support\Facades\Gate;
 class CourseController extends Controller
 {
     public function index(Request $request)
-    {
-        $courses = $request->user()->role === 'admin'
-            ? Course::latest()->get()
-            : $request->user()->courses()->latest()->get();
+{
+    $query = Course::query();
 
-        return view('course.list', compact('courses'));
+    // Admin can see all courses; users see only their own.
+    if ($request->user()->role !== 'admin') {
+        $query->where('user_id', $request->user()->id);
     }
+
+    // Search by course name.
+    if ($request->filled('search')) {
+        $query->where('name', 'like', '%' . $request->search . '%');
+    }
+
+    $courses = $query->latest()->get();
+
+    // Return JSON for Fetch API requests.
+    if ($request->ajax()) {
+        return response()->json($courses);
+    }
+
+    return view('course.list', compact('courses'));
+}
 
     public function create()
     {

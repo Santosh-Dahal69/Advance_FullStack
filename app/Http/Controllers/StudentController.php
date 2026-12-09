@@ -7,12 +7,28 @@ use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    public function index()
-    {
-        $students = Student::all();
+    public function index(Request $request)
+{
+    $query = Student::query();
 
-        return view('student.list', compact('students'));
+    // Search by student name or email.
+    if ($request->filled('search')) {
+        $query->where(function ($q) use ($request) {
+            $q->where('name', 'like', '%' . $request->search . '%')
+              ->orWhere('email', 'like', '%' . $request->search . '%');
+        });
     }
+
+    // Display 10 students per page.
+    $students = $query->latest()->paginate(10)->withQueryString();
+
+    // Return JSON for Fetch API requests.
+    if ($request->ajax()) {
+        return response()->json($students);
+    }
+
+    return view('student.list', compact('students'));
+}
 
     public function create()
     {
